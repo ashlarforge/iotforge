@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "iotforge"
+version = "0.1.0"
+description = "MCP server for LAN + Bluetooth IoT device discovery and control"
+requires-python = ">=3.10"
+dependencies = [
+    "mcp>=1.0,<2.0",
+    "aiosqlite>=0.19",
+    "pyyaml>=6.0",
+    "cryptography>=41.0",
+]
+
+[project.optional-dependencies]
+meross = ["meross-iot>=0.4"]
+ble = ["bleak>=0.21"]
+all = [
+    "iotforge[meross,ble]",
+]
+dev = [
+    "pytest>=7.0",
+    "pytest-asyncio>=0.21",
+    "pytest-cov>=4.0",
+    "ruff>=0.15.0,<0.16.0",
+    "mypy>=1.5",
+]
+
+[project.scripts]
+iotforge = "iotforge.server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "C4", "UP"]
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+
+[[tool.mypy.overrides]]
+module = ["meross_iot.*", "bleak.*", "mcp.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+addopts = "-v --tb=short"

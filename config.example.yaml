@@ -1,0 +1,50 @@
+# config.yaml — iotforge-iot-gate configuration
+server:
+  host: "127.0.0.1"          # Bind address (0.0.0.0 for remote SSE)
+  port: 8765                  # SSE port (ignored for stdio)
+  transport: "stdio"          # "stdio" | "sse"
+  sse_api_key: "${LAN_MCP_API_KEY}"  # Required for SSE transport
+
+database:
+  path: "iot_gate.db"         # SQLite database path
+
+scanner:
+  network_range: "192.168.1.0/24"
+  ble_adapter: "hci0"
+  scan_method: "nmap"         # "nmap" | "arp-scan" | "scapy"
+
+discovery:
+  auto_register: true           # true = auto-register, false = pending queue
+  scheduled_scan:
+    enabled: false              # Enable for background device monitoring
+    cron: "0 */6 * * *"        # Every 6 hours (when enabled)
+    scan_type: "all"            # "lan" | "ble" | "all"
+  staleness_threshold: 3600     # Seconds before marking device offline (1h)
+
+adapters:
+  meross:
+    enabled: true
+    credentials_ref: "meross_creds"  # Reference to encrypted credentials in DB
+  lgtv:
+    enabled: true
+  ble_light:
+    enabled: true
+    protocols: ["elk_bledom", "lampsmart_pro"]
+  arlo:
+    enabled: false            # Requires Arlo account + 2FA setup
+    tfa_source: "imap"        # "imap" | "push"
+  ring:
+    enabled: false            # Requires OAuth setup
+  alexa:
+    enabled: false
+  freebox:
+    enabled: true
+    api_base: "http://192.168.1.254"
+  printer:
+    enabled: true
+  security:
+    enabled: false            # TBD — protocol analysis needed
+
+rate_limit:
+  control_commands: 60        # per minute
+  discovery_scans: 5          # per hour
